@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghana Foodstuff Market</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #fff7e6;
+            overflow-x: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #009e49, #fcd116, #ce1126);
+            padding: 15px;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px 0;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .category-btn {
+            padding: 8px 15px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .category-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        
+        .active {
+            background: #009e49;
+            color: white;
+            border-color: #009e49;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .offers-banner {
+            background: #fcd116;
+            padding: 12px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: #333;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            animation: flashPop 2s infinite ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        @keyframes flashPop {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                background: #fcd116;
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 20px rgba(252, 209, 22, 0.8);
+                background: #ffe066;
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                background: #fcd116;
+            }
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            display: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .product-card.active {
+            display: block;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .product-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        
+        .product-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 10px 0 5px;
+            color: #009e49;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .product-price {
+            font-weight: 700;
+            color: #e64c00;
+            margin-bottom: 10px;
+        }
+        
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .quantity-selector input {
+            width: 40px;
+            padding: 5px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .add-to-cart {
+            display: block;
+            background: #25D366;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .add-to-cart:hover {
+            background: #20b858;
+        }
+        
+        .out-of-stock {
+            display: block;
+            background: #ccc;
+            color: #666;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: not-allowed;
+        }
+        
+        .new-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff4444;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .cart-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #25D366;
+            color: white;
+            padding: 15px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            z-index: 101;
+        }
+        
+        .cart-toggle:hover {
+            background: #20b858;
+            transform: scale(1.1);
+        }
+        
+        .cart {
+            position: fixed;
+            bottom: 70px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            max-height: 400px;
+            overflow-y: auto;
+            width: 300px;
+            z-index: 100;
+            transform: translateY(150%);
+            transition: transform 0.3s ease;
+        }
+        
+        .cart.open {
+            transform: translateY(0);
+        }
+        
+        .cart h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #009e49;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+            padding: 5px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+        
+        .remove-item {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 2px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s ease;
+        }
+        
+        .remove-item:hover {
+            background: #cc3333;
+        }
+        
+        .cart-total {
+            font-weight: 700;
+            margin-top: 15px;
+            border-top: 2px solid #ddd;
+            padding-top: 10px;
+            font-size: 16px;
+        }
+        
+        .clear-cart {
+            display: block;
+            background: #ff4444;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .clear-cart:hover {
+            background: #cc3333;
+        }
+        
+        .checkout-btn {
+            display: block;
+            background: #009e49;
+            color: white;
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .checkout-btn:hover {
+            background: #007d3a;
+        }
+        
+        .social-sharing {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .social-icon {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #f1f1f1;
+            color: #333;
+            font-size: 22px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .social-icon:hover {
+            background: #ddd;
+            transform: rotate(360deg);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: #f1f1f1;
+            font-size: 14px;
+            margin-top: 40px;
+            border-top: 1px solid #ddd;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #25D366;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 102;
+        }
+        
+        .notification.show {
+            opacity: 1;
+        }
+        
+        @media (max-width: 600px) {
+            header h1 { font-size: 22px; }
+            .category-btn { font-size: 12px; padding: 6px 12px; }
+            .offers-banner { font-size: 16px; }
+            .product-card { padding: 10px; }
+            .product-title { font-size: 16px; }
+            .product-price { font-size: 14px; }
+            .cart { width: 90%; right: 5%; bottom: 60px; }
+            .cart-toggle { bottom: 10px; right: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Ghana Foodstuff Market</h1>
+        <div class="categories">
+            <button class="category-btn active" data-category="all">All</button>
+            <button class="category-btn" data-category="staples">Staples</button>
+            <button class="category-btn" data-category="spices">Spices</button>
+            <button class="category-btn" data-category="vegetables">Veggies</button>
+            <button class="category-btn" data-category="proteins">Proteins</button>
+            <button class="category-btn" data-category="snacks">Snacks</button>
+            <button class="category-btn" data-category="beverages">Drinks</button>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="offers-banner">
+            FLASH SALE! 15% OFF TODAY - CODE: FOOD15 🔥
+        </div>
+        
+        <div class="product-grid">
+            <!-- Staples -->
+            <div class="product-card staples active" data-category="staples" data-price="25" data-stock="true">
+                <img src="/api/placeholder/200/160" alt="Yam">
+                <div class="product-title">Yam (1 tuber)</div>
+                <div class="product-price">GH₵ 25</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Yam (1 tuber)" data-price="25">Add to Cart</button>
+            </div>
+            <div class="product-card staples active" data-category="staples" data-price="15" data-stock="true">
+                <img src="/api/placeholder/200/160" alt="Plantain">
+                <div class="product-title">Plantain (5 pieces)</div>
+                <div class="product-price">GH₵ 15</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Plantain (5 pieces)" data-price="15">Add to Cart</button>
+            </div>
+            <div class="product-card staples active" data-category="staples" data-price="20" data-stock="true">
+                <span class="new-badge">New!</span>
+                <img src="/api/placeholder/200/160" alt="Cassava">
+                <div class="product-title">Cassava (1kg)</div>
+                <div class="product-price">GH₵ 20</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Cassava (1kg)" data-price="20">Add to Cart</button>
+            </div>
+            <div class="product-card staples active" data-category="staples" data-price="30" data-stock="true">
+                <span class="new-badge">New!</span>
+                <img src="/api/placeholder/200/160" alt="Rice">
+                <div class="product-title">Rice (2kg)</div>
+                <div class="product-price">GH₵ 30</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Rice (2kg)" data-price="30">Add to Cart</button>
+            </div>
+            
+            <!-- Spices -->
+            <div class="product-card spices active" data-category="spices" data-price="10" data-stock="true">
+                <img src="/api/placeholder/200/160" alt="Pepper">
+                <div class="product-title">Pepper (100g)</div>
+                <div class="product-price">GH₵ 10</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Pepper (100g)" data-price="10">Add to Cart</button>
+            </div>
+            <div class="product-card spices active" data-category="spices" data-price="8" data-stock="true">
+                <img src="/api/placeholder/200/160" alt="Ginger">
+                <div class="product-title">Ginger (200g)</div>
+                <div class="product-price">GH₵ 8</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Ginger (200g)" data-price="8">Add to Cart</button>
+            </div>
+            <div class="product-card spices active" data-category="spices" data-price="12" data-stock="true">
+                <span class="new-badge">New!</span>
+                <img src="/api/placeholder/200/160" alt="Garlic">
+                <div class="product-title">Garlic (200g)</div>
+                <div class="product-price">GH₵ 12</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Garlic (200g)" data-price="12">Add to Cart</button>
+            </div>
+            <div class="product-card spices active" data-category="spices" data-price="15" data-stock="true">
+                <span class="new-badge">New!</span>
+                <img src="/api/placeholder/200/160" alt="Shito">
+                <div class="product-title">Shito (250g)</div>
+                <div class="product-price">GH₵ 15</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Shito (250g)" data-price="15">Add to Cart</button>
+            </div>
+            
+            <!-- Vegetables -->
+            <div class="product-card vegetables active" data-category="vegetables" data-price="5" data-stock="true">
+                <img src="/api/placeholder/200/160" alt="Tomatoes">
+                <div class="product-title">Tomatoes (1kg)</div>
+                <div class="product-price">GH₵ 5</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Tomatoes (1kg)" data-price="5">Add to Cart</button>
+            </div>
+            <div class="product-card vegetables active" data-category="vegetables" data-price="7" data-stock="true">
+                <img src="/api/placeholder/200/160" alt="Okra">
+                <div class="product-title">Okra (500g)</div>
+                <div class="product-price">GH₵ 7</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Okra (500g)" data-price="7">Add to Cart</button>
+            </div>
+            <div class="product-card vegetables active" data-category="vegetables" data-price="6" data-stock="true">
+                <span class="new-badge">New!</span>
+                <img src="/api/placeholder/200/160" alt="Onions">
+                <div class="product-title">Onions (1kg)</div>
+                <div class="product-price">GH₵ 6</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Onions (1kg)" data-price="6">Add to Cart</button>
+            </div>
+            <div class="product-card vegetables active" data-category="vegetables" data-price="8" data-stock="true">
+                <span class="new-badge">New!</span>
+                <img src="/api/placeholder/200/160" alt="Garden Eggs">
+                <div class="product-title">Garden Eggs (500g)</div>
+                <div class="product-price">GH₵ 8</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Garden Eggs (500g)" data-price="8">Add to Cart</button>
+            </div>
+            
+            <!-- Proteins -->
+            <div class="product-card proteins active" data-category="proteins" data-price="40" data-stock="true">
+                <img src="/api/placeholder/200/160" alt="Fish">
+                <div class="product-title">Smoked Fish (1kg)</div>
+                <div class="product-price">GH₵ 40</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Smoked Fish (1kg)" data-price="40">Add to Cart</button>
+            </div>
+            <div class="product-card proteins active" data-category="proteins" data-price="30" data-stock="true">
+                <img src="/api/placeholder/200/160" alt="Chicken">
+                <div class="product-title">Chicken Thighs (1kg)</div>
+                <div class="product-price">GH₵ 30</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Chicken Thighs (1kg)" data-price="30">Add to Cart</button>
+            </div>
+            <div class="product-card proteins active" data-category="proteins" data-price="35" data-stock="true">
+                <span class="new-badge">New!</span>
+                <img src="/api/placeholder/200/160" alt="Beef">
+                <div class="product-title">Beef (1kg)</div>
+                <div class="product-price">GH₵ 35</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Beef (1kg)" data-price="35">Add to Cart</button>
+            </div>
+            <div class="product-card proteins active" data-category="proteins" data-price="25" data-stock="false">
+                <span class="new-badge">New!</span>
+                <img src="/api/placeholder/200/160" alt="Eggs">
+                <div class="product-title">Eggs (30 pieces)</div>
+                <div class="product-price">GH₵ 25</div>
+                <div class="out-of-stock">Out of Stock</div>
+            </div>
+            
+            <!-- Snacks -->
+            <div class="product-card snacks active" data-category="snacks" data-price="12" data-stock="true">
+                <img src="/api/placeholder/200/160" alt="Chin Chin">
+                <div class="product-title">Chin Chin (500g)</div>
+                <div class="product-price">GH₵ 12</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Chin Chin (500g)" data-price="12">Add to Cart</button>
+            </div>
+            <div class="product-card snacks active" data-category="snacks" data-price="15" data-stock="true">
+                <img src="/api/placeholder/200/160" alt="Groundnuts">
+                <div class="product-title">Groundnuts (500g)</div>
+                <div class="product-price">GH₵ 15</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Groundnuts (500g)" data-price="15">Add to Cart</button>
+            </div>
+            <div class="product-card snacks active" data-category="snacks" data-price="10" data-stock="true">
+                <span class="new-badge">New!</span>
+                <img src="/api/placeholder/200/160" alt="Plantain Chips">
+                <div class="product-title">Plantain Chips (200g)</div>
+                <div class="product-price">GH₵ 10</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Plantain Chips (200g)" data-price="10">Add to Cart</button>
+            </div>
+            <div class="product-card snacks active" data-category="snacks" data-price="18" data-stock="true">
+                <span class="new-badge">New!</span>
+                <img src="/api/placeholder/200/160" alt="Kelewele">
+                <div class="product-title">Kelewele (500g)</div>
+                <div class="product-price">GH₵ 18</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Kelewele (500g)" data-price="18">Add to Cart</button>
+            </div>
+            
+            <!-- Beverages -->
+            <div class="product-card beverages active" data-category="beverages" data-price="20" data-stock="true">
+                <img src="/api/placeholder/200/160" alt="Sobolo">
+                <div class="product-title">Sobolo (1L)</div>
+                <div class="product-price">GH₵ 20</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Sobolo (1L)" data-price="20">Add to Cart</button>
+            </div>
+            <div class="product-card beverages active" data-category="beverages" data-price="18" data-stock="true">
+                <img src="/api/placeholder/200/160" alt="Palm Wine">
+                <div class="product-title">Palm Wine (1L)</div>
+                <div class="product-price">GH₵ 18</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Palm Wine (1L)" data-price="18">Add to Cart</button>
+            </div>
+            <div class="product-card beverages active" data-category="beverages" data-price="15" data-stock="true">
+                <span class="new-badge">New!</span>
+                <img src="/api/placeholder/200/160" alt="Pito">
+                <div class="product-title">Pito (1L)</div>
+                <div class="product-price">GH₵ 15</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Pito (1L)" data-price="15">Add to Cart</button>
+            </div>
+            <div class="product-card beverages active" data-category="beverages" data-price="22" data-stock="true">
+                <span class="new-badge">New!</span>
+                <img src="/api/placeholder/200/160" alt="Mango Juice">
+                <div class="product-title">Mango Juice (1L)</div>
+                <div class="product-price">GH₵ 22</div>
+                <div class="quantity-selector">
+                    <input type="number" min="1" value="1" class="quantity-input">
+                </div>
+                <button class="add-to-cart" data-name="Mango Juice (1L)" data-price="22">Add to Cart</button>
+            </div>
+        </div>
+        
+        <div class="social-sharing">
+            <a href="#" class="social-icon">f</a>
+            <a href="#" class="social-icon">in</a>
+            <a href="#" class="social-icon">t</a>
+            <a href="#" class="social-icon">ig</a>
+        </div>
+        
+        <footer>
+            <p>© 2025 Ghana Foodstuff Market. All Rights Reserved.</p>
+            <p>Contact: +233 50 000 0000 | info@ghanafoodstuffmarket.com</p>
+        </footer>
+    </div>
+
+    <!-- Cart Section -->
+    <div class="cart-toggle">🛒</div>
+    <div class="cart">
+        <h3>Your Cart</h3>
+        <div id="cart-items"></div>
+        <div class="cart-total" id="cart-total">Total: GH₵ 0</div>
+        <button class="clear-cart" id="clear-cart">Clear Cart</button>
+        <a href="https://wa.me/233500000000?text=Hello!%20Here%20is%20my%20order:" class="checkout-btn" id="checkout-link">Pay via WhatsApp</a>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Load cart from localStorage on page load
+        let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+        let total = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+        // Tab filtering logic
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const productCards = document.querySelectorAll('.product-card');
+
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                categoryButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+
+                const selectedCategory = button.getAttribute('data-category');
+                productCards.forEach(card => {
+                    const cardCategory = card.getAttribute('data-category');
+                    card.classList.toggle('active', selectedCategory === 'all' || cardCategory === selectedCategory);
+                });
+            });
+        });
+
+        // Cart logic
+        const cartToggle = document.querySelector('.cart-toggle');
+        const cart = document.querySelector('.cart');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartTotalElement = document.getElementById('cart-total');
+        const checkoutLink = document.getElementById('checkout-link');
+        const clearCartButton = document.getElementById('clear-cart');
+        const notification = document.getElementById('notification');
+
+        cartToggle.addEventListener('click', () => {
+            cart.classList.toggle('open');
+        });
+
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', () => {
+                const name = button.getAttribute('data-name');
+                const price = parseFloat(button.getAttribute('data-price'));
+                const stock = button.closest('.product-card').getAttribute('data-stock') === 'true';
+                const quantityInput = button.previousElementSibling.querySelector('.quantity-input');
+                const quantity = parseInt(quantityInput.value) || 1;
+
+                if (!stock) return;
+
+                cartItems.push({ name, price, quantity });
+                total += price * quantity;
+
+                updateCart();
+                saveCart();
+                showNotification(`${quantity} x ${name} added to cart`);
+            });
+        });
+
+        clearCartButton.addEventListener('click', () => {
+            cartItems = [];
+            total = 0;
+            updateCart();
+            saveCart();
+            showNotification('Cart cleared');
+        });
+
+        function updateCart() {
+            cartItemsContainer.innerHTML = '';
+            cartItems.forEach((item, index) => {
+                const itemElement = document.createElement('div');
+                itemElement.classList.add('cart-item');
+                itemElement.innerHTML = `
+                    ${item.name} (x${item.quantity}) - GH₵ ${(item.price * item.quantity).toFixed(2)}
+                    <button class="remove-item" data-index="${index}">Remove</button>
+                `;
+                cartItemsContainer.appendChild(itemElement);
+            });
+
+            document.querySelectorAll('.remove-item').forEach(button => {
+                button.addEventListener('click', () => {
+                    const index = parseInt(button.getAttribute('data-index'));
+                    const removedItem = cartItems[index];
+                    total -= removedItem.price * removedItem.quantity;
+                    cartItems.splice(index, 1);
+                    updateCart();
+                    saveCart();
+                    showNotification(`${removedItem.name} removed from cart`);
+                });
+            });
+
+            cartTotalElement.textContent = `Total: GH₵ ${total.toFixed(2)}`;
+            const orderText = encodeURIComponent(
+                `Hello! Here is my order:\n\n${cartItems.map(item => `- ${item.name} (x${item.quantity}): GH₵ ${(item.price * item.quantity).toFixed(2)}`).join('\n')}\n\nTotal: GH₵ ${total.toFixed(2)}\n\nPlease send payment details for mobile money.`
+            );
+            checkoutLink.href = `https://wa.me/233500000000?text=${orderText}`;
+        }
+
+        function saveCart() {
+            localStorage.setItem('cartItems', JSON.stringify(cartItems));
+        }
+
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => notification.classList.remove('show'), 2000);
+        }
+
+        // Initial cart update
+        updateCart();
+
+        // Initially show all products
+        document.querySelector('.category-btn[data-category="all"]').click();
+    </script>
+</body>
+</html>
